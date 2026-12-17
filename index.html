@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8f4f2" />
+  <title>MOMENT — Your pose, your moment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="MOMENT home">MOMENT<span class="wordmark-dot">.</span></a>
+      <div class="topbar-right">
+        <span class="live-indicator"><i></i> LIVE CAMERA</span>
+        <button class="icon-button" id="switchCamera" type="button" aria-label="카메라 전환" title="카메라 전환">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l2 2h2v9H3V9h2l2-2Z"/><circle cx="12" cy="13" r="3.2"/><path d="M8 4 6 6m10-2 2 2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">YOUR POSE, YOUR MOMENT</p>
+      <h1>오늘의 순간을<br><em>가장 나답게.</em></h1>
+      <p class="intro-copy">포즈를 인식하면 어울리는 무드 필터가 자동으로 적용돼요.</p>
+    </section>
+
+    <section class="camera-card" aria-label="카메라 미리보기">
+      <div class="camera-stage" id="cameraStage">
+        <video id="camera" autoplay playsinline muted></video>
+        <div class="filter-wash" id="filterWash"></div>
+        <div class="camera-vignette"></div>
+        <div class="camera-topline">
+          <span class="camera-status"><i></i><span id="cameraStatus">카메라 연결 중</span></span>
+          <span class="camera-mode">PORTRAIT MODE</span>
+        </div>
+        <div class="camera-bottomline">
+          <div class="recognition-pill">
+            <span class="sparkle">✦</span>
+            <span id="poseLabel">포즈를 보여주세요</span>
+          </div>
+          <span class="confidence" id="confidence">--%</span>
+        </div>
+        <div class="camera-message" id="cameraMessage">
+          <div class="camera-message-icon">✦</div>
+          <strong>카메라를 준비하고 있어요</strong>
+          <span>브라우저의 카메라 접근을 허용해 주세요.</span>
+          <button class="primary-button small" id="startCamera" type="button">카메라 시작하기</button>
+        </div>
+      </div>
+
+      <div class="filter-info">
+        <div>
+          <p class="filter-kicker">YOUR MOOD FILTER</p>
+          <h2 id="filterName">PURE DAY</h2>
+          <p id="filterDescription">깨끗하고 자연스러운 데일리 무드</p>
+        </div>
+        <span class="filter-swatch" id="filterSwatch"></span>
+      </div>
+    </section>
+
+    <section class="filter-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FIND YOUR MOOD</p>
+          <h2>5가지 무드 필터</h2>
+        </div>
+        <span class="auto-tag"><i></i> AUTO</span>
+      </div>
+      <div class="filter-list" id="filterList">
+        <button class="filter-chip active" data-filter="브이" type="button"><span class="chip-color pure"></span><span><b>PURE DAY</b><small>브이 · 내추럴</small></span></button>
+        <button class="filter-chip" data-filter="볼콕" type="button"><span class="chip-color milky"></span><span><b>MILKY GLOW</b><small>볼콕 · 밀키</small></span></button>
+        <button class="filter-chip" data-filter="하트" type="button"><span class="chip-color rosy"></span><span><b>ROSY BLUSH</b><small>하트 · 로지</small></span></button>
+        <button class="filter-chip" data-filter="꽃받침" type="button"><span class="chip-color peach"></span><span><b>PEACH BLOOM</b><small>꽃받침 · 피치</small></span></button>
+        <button class="filter-chip" data-filter="얼굴 각도" type="button"><span class="chip-color mood"></span><span><b>MOOD CUT</b><small>얼굴 각도 · 쿨</small></span></button>
+      </div>
+    </section>
+
+    <section class="capture-section">
+      <p class="capture-hint" id="captureHint">원하는 포즈를 취하면 필터가 자동으로 바뀝니다.</p>
+      <div class="capture-controls">
+        <button class="secondary-button" id="reconnectCamera" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg>
+          다시 연결
+        </button>
+        <button class="shutter-button" id="capturePhoto" type="button" aria-label="사진 촬영"><span></span></button>
+        <button class="secondary-button" id="downloadPhoto" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg>
+          사진 저장
+        </button>
+      </div>
+      <p class="permission-note">카메라는 HTTPS 환경에서 작동합니다. GitHub Pages 주소로 접속해 주세요.</p>
+    </section>
+
+    <footer>MADE FOR YOUR EVERYDAY MOMENTS <span>© MOMENT</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
